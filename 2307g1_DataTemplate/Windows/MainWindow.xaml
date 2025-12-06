@@ -1,0 +1,77 @@
+﻿<Window x:Class="_2307g1_DataTemplate.Windows.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:local="clr-namespace:_2307g1_DataTemplate"
+        xmlns:vm="clr-namespace:_2307g1_DataTemplate.ViewModels"
+        xmlns:conv="clr-namespace:_2307g1_DataTemplate.Converters"
+        xmlns:bhv="clr-namespace:_2307g1_DataTemplate.Behaviours"
+        mc:Ignorable="d"
+        x:Name="win"
+        Title="MainWindow" Height="450" Width="800">
+    <Window.Resources>
+        <conv:CutOffUserConverter x:Key="cutOffConverter" Min="25"/>
+        <conv:BoolToStringConverter x:Key="boolToStringConverter"/>
+        <conv:RoleConverter x:Key="roleConverter"/>
+        <conv:IsModeratorConverter x:Key="isModeratorConverter"/>
+    </Window.Resources>
+    <Window.DataContext>
+        <vm:MainWindowViewModel/>
+    </Window.DataContext>
+
+    <DockPanel>
+        <!-- Панель кнопок -->
+        <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Background="LightGray" Height="40">
+            <Button Content="Добавить" Command="{Binding AddUserCommand}" Margin="5" Padding="10,5"/>
+            <Button Content="Удалить" Command="{Binding DeleteUserCommand}" Margin="5" Padding="10,5"/>
+            <Button Content="Обновить" Command="{Binding UpdateUserCommand}" Margin="5" Padding="10,5"/>
+        </StackPanel>
+
+        <!-- Основное содержимое -->
+        <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+            <ItemsControl ItemsSource="{Binding Users}">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <Border Padding="5" Margin="5" BorderThickness="1" BorderBrush="Black">
+                            <Border.Style>
+                                <Style TargetType="Border">
+                                    <Setter Property="Background"
+                                            Value="{Binding ElementName=win, Path=Background}"/>
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding IsActive}"
+                                                     Value="False">
+                                            <Setter Property="Background" Value="#808080"/>
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Border.Style>
+                            <DockPanel>
+                                <StackPanel DockPanel.Dock="Right">
+                                    <TextBlock TextAlignment="Center" Text="{Binding IsActive, Converter={StaticResource boolToStringConverter}}" MinWidth="50">
+                                    </TextBlock>
+                                    <Button
+                                        Height="30"
+                                        Content="Изменить"
+                                        Command="{Binding DataContext.UpdateCurrentUser, RelativeSource={RelativeSource AncestorType=Window}}"
+                                        CommandParameter="{Binding}"
+                                        IsEnabled="{Binding IsActive, Converter={StaticResource isModeratorConverter}}"/>
+                                </StackPanel>
+                                <StackPanel>
+                                    <TextBlock FontSize="18" FontWeight="SemiBold">
+                                        <Run Text="{Binding Username}"/>
+                                    </TextBlock>
+                                    <TextBlock FontSize="12" FontStyle="Italic">
+                                        <Run Text="Полное имя - "/>
+                                        <Run Text="{Binding FullName}"/>
+                                    </TextBlock>
+                                    <TextBlock Text="{Binding RoleId, Converter={StaticResource roleConverter}}"/>
+                                </StackPanel>
+                            </DockPanel>
+                        </Border>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </ScrollViewer>
+    </DockPanel>
+</Window>
